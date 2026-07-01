@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>托盘装载计算器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <h1>托盘装载计算器</h1>
+        <p class="subtitle">粘贴货物信息，自动计算所需托盘板数量（标准板 1.2m × 1m × 2m）</p>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <h2>货物信息</h2>
+          <div class="panel-actions">
+            <button type="button" id="btnExample" class="btn btn-ghost">填入示例</button>
+            <button type="button" id="btnClear" class="btn btn-ghost">清空</button>
+          </div>
+        </div>
+
+        <div class="format-hint">
+          <strong>自由粘贴 / 拖入图片：</strong>支持整段文字、邮件、订单备注、Excel 表格、装箱单截图等，系统自动提取数量、尺寸、重量<br>
+          可识别：<code>600*400*300</code> · <code>1600X3200X12MM</code> · <code>10 23.6 236 203*16*16</code> · 无表头表格
+        </div>
+
+        <div id="imageDropZone" class="image-drop-zone">
+          <input type="file" id="imageInput" accept="image/*" multiple hidden>
+          <div class="drop-zone-inner">
+            <div class="drop-icon">📷</div>
+            <div class="drop-title">拖入图片到此处，或点击选择文件</div>
+            <div class="drop-desc">支持装箱单、表格截图 · 自动 OCR 识别数量/尺寸/重量（无需列名）</div>
+          </div>
+          <div id="ocrProgress" class="ocr-progress hidden"></div>
+          <div id="imagePreview" class="image-preview"></div>
+        </div>
+
+        <textarea id="cargoInput" class="cargo-input" rows="12" placeholder="直接粘贴整段文字，或拖入图片自动识别，例如：
+
+客户订单：本次发20箱塑料箱，外箱600×400×300mm，单重15kg
+木箱5件 1.2*0.8*1.5m 每件80kg
+还有设备一台 800*600*400"></textarea>
+
+        <div class="options-row">
+          <label class="option">
+            <span>尺寸单位</span>
+            <select id="unitSelect">
+              <option value="auto">自动识别</option>
+              <option value="mm">毫米 (mm)</option>
+              <option value="cm">厘米 (cm)</option>
+              <option value="m">米 (m)</option>
+            </select>
+          </label>
+          <label class="option">
+            <span>允许货物旋转</span>
+            <input type="checkbox" id="allowRotate" checked>
+          </label>
+          <label class="option">
+            <span>允许高度叠加</span>
+            <input type="checkbox" id="allowStack" checked title="货物可在托盘上垂直堆叠">
+          </label>
+        </div>
+
+        <button type="button" id="btnCalculate" class="btn btn-primary btn-large">
+          计算托盘数量
+        </button>
+
+        <div id="parseError" class="error-msg hidden"></div>
+      </section>
+
+      <section class="panel result-panel hidden" id="resultPanel">
+        <div class="summary-cards" id="summaryCards"></div>
+
+        <div class="result-section">
+          <h3>货物清单</h3>
+          <div class="table-wrap">
+            <table id="cargoTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>名称</th>
+                  <th>数量</th>
+                  <th>尺寸 (m)</th>
+                  <th>单件体积 (m³)</th>
+                  <th>总体积 (m³)</th>
+                  <th>单件重量 (kg)</th>
+                  <th>总重量 (kg)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="result-section" id="vehicleSection">
+          <h3>车型匹配</h3>
+          <p class="vehicle-hint">打托后外廓尺寸不得超过车辆限界；超小车限界自动归入大车方案</p>
+          <div id="vehicleContent"></div>
+        </div>
+
+        <div class="result-section">
+          <h3>托盘方案</h3>
+          <div id="palletList" class="pallet-list"></div>
+        </div>
+
+        <div class="result-section">
+          <h3>装载可视化</h3>
+          <p class="viz-hint">俯视图看地面摆放，侧视图看高度堆叠 · 虚线边框表示该货物在其它货物上方</p>
+          <div id="vizContainer" class="viz-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>托盘标准单元：1.2m（长）× 1.0m（宽）× 2.0m（高）· 小车 6.1×2.2×2.1m · 大车 15×2.3×2.3m</p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="packer.js?v=7"></script>
+  <script src="parser.js?v=4"></script>
+  <script src="image-ocr.js"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
